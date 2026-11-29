@@ -13,7 +13,7 @@ const getAuthErrorCode = (err: unknown): string | null => {
   if (!(err instanceof Error)) return null;
 
   const match = /\((auth\/[^)]+)\)/.exec(err.message);
-  return match ? match[1] : null;
+  return match?.[1] ?? null;
 };
 
 const getAuthErrorMessage = (err: unknown): string => {

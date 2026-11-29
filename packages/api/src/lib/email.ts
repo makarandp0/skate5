@@ -25,8 +25,8 @@ const createEmailOptions = ({
   const base = {
     from: config.email.fromEmail,
     to: input.to,
-    cc: input.cc.length > 0 ? input.cc : undefined,
-    bcc: input.bcc.length > 0 ? input.bcc : undefined,
+    ...(input.cc.length > 0 ? { cc: input.cc } : {}),
+    ...(input.bcc.length > 0 ? { bcc: input.bcc } : {}),
     replyTo: input.replyTo ?? config.email.replyTo,
     subject: input.subject,
   };

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Contract, RouteDefinition } from "./contract.js";
+import type { Contract, RouteDefinition } from "./contract.js";
 import type { UserRole } from "./types.js";
 
 type InferParams<R extends RouteDefinition> = R["params"] extends z.ZodType

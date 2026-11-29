@@ -3,7 +3,7 @@
 // Consumer-facing ApiClient type is fully typed.
 
 import { z } from "zod";
-import { contract, Contract, RouteDefinition } from "./contract.js";
+import { contract, type Contract, type RouteDefinition } from "./contract.js";
 import { userRoleSchema } from "./schemas.js";
 import type { UserRole } from "./types.js";
 
@@ -37,7 +37,11 @@ const buildPath = (
   params: Record<string, string> | undefined
 ): string => {
   if (!params) return template;
-  return template.replace(/:(\w+)/g, (_, key: string) => encodeURIComponent(params[key]));
+  return template.replace(/:(\w+)/g, (_, key: string) => {
+    const value = params[key];
+    if (value === undefined) throw new Error(`Missing path param: ${key}`);
+    return encodeURIComponent(value);
+  });
 };
 
 export const createApiClient = (options: {
@@ -50,9 +54,9 @@ export const createApiClient = (options: {
   for (const [name, route] of Object.entries(contract) as [string, RouteDefinition][]) {
     client[name] = async (args: unknown) => {
       const a = args as Record<string, unknown> | undefined;
-      const path = buildPath(route.path, a?.params as Record<string, string> | undefined);
+      const path = buildPath(route.path, a?.["params"] as Record<string, string> | undefined);
       const body =
-        a && "body" in a ? JSON.stringify(a.body) : undefined;
+        a && "body" in a ? JSON.stringify(a["body"]) : undefined;
       const headers: Record<string, string> = {};
       if (body !== undefined) {
         headers["Content-Type"] = "application/json";
@@ -60,7 +64,7 @@ export const createApiClient = (options: {
 
       if (route.auth !== "none") {
         const token = await options.getToken();
-        headers.Authorization = `Bearer ${token}`;
+        headers["Authorization"] = `Bearer ${token}`;
 
         const effectiveRole = options.getEffectiveRole?.();
         if (effectiveRole) {
@@ -72,7 +76,7 @@ export const createApiClient = (options: {
       const res = await fetch(`${options.baseUrl}${path}`, {
         method: route.method,
         headers,
-        body,
+        body: body ?? null,
       });
       if (!res.ok) {
         const errorPayload: unknown = await res.json().catch(() => null);

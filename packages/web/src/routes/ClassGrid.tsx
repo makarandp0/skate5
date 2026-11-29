@@ -519,7 +519,7 @@ const GridEmailDialog = ({
   const validationMessage = (() => {
     if (parsedEmail.success) return null;
     const firstIssue = parsedEmail.error.issues[0];
-    const firstPath = firstIssue.path[0];
+    const firstPath = firstIssue?.path[0];
 
     if (firstPath === "to") {
       return splitEmailList(recipients).length === 0
@@ -535,7 +535,7 @@ const GridEmailDialog = ({
       return "Check the reply-to email address.";
     }
 
-    return firstIssue.message;
+    return firstIssue?.message ?? "Check the email fields.";
   })();
 
   useEffect(() => {
@@ -1157,6 +1157,7 @@ export const ClassGridPanel = ({
     const nextEntries = [...grid.entries];
     const current = nextEntries[currentIndex];
     const target = nextEntries[targetIndex];
+    if (!current || !target) return;
     nextEntries[currentIndex] = target;
     nextEntries[targetIndex] = current;
 

@@ -1,7 +1,7 @@
 import { Kysely, PostgresDialect, sql } from "kysely";
 import pg from "pg";
 import { config } from "../config.js";
-import { Database } from "./types.js";
+import type { Database } from "./types.js";
 
 const pgDateOid = 1082;
 

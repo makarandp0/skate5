@@ -56,7 +56,8 @@ pnpm typecheck            # Type-check all packages
 - **Route contracts live in `packages/shared/src/contract.ts`** — both the API handlers and the frontend client are typed against this contract. Adding or changing a route means updating the contract first; the compiler will guide the rest.
 - **DB row → API response mapping** must go through explicit mapper functions (in `packages/api/src/db/mappers.ts`) that validate enum values at runtime rather than using `as` casts.
 - **Exhaustive switches** — When switching on a union/enum type, always handle every case and add a `default: _value satisfies never` to get a compile error if a variant is added later.
-- ESLint enforces these rules: `consistent-type-assertions: never`, `no-explicit-any`, `no-unsafe-*`. Do not add new `eslint-disable` comments without a justification in the comment.
+- ESLint runs the type-aware `strictTypeChecked` tier plus `consistent-type-assertions: never`, `no-explicit-any`, and `switch-exhaustiveness-check`. Functions are arrow-function consts (`const foo = () => {}`, enforced by `func-style`), and `no-use-before-define` requires definitions to appear before use. The "shared" section of `eslint.config.js` is kept identical with birwadi; put repo-specific tweaks in the bottom section. Do not add new `eslint-disable` comments without a justification in the comment.
+- **Strict compiler options** (in `tsconfig.base.json`, shared with birwadi): beyond `strict`, we enable `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `noPropertyAccessFromIndexSignature`, and `verbatimModuleSyntax` (use `import type` for type-only imports). api and shared use `NodeNext` module resolution (relative imports need `.js`); web overrides to `Bundler`.
 
 ## Development Guidelines
 
