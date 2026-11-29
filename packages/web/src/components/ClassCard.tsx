@@ -217,7 +217,7 @@ export const LocationBadge = ({
 
 type ClassIconProps = {
   skateClass: Pick<SkateClass, "date" | "location" | "time">;
-  currentUserRsvp?: RsvpStatus;
+  currentUserRsvp?: RsvpStatus | undefined;
   size?: "compact" | "large";
   className?: string;
 };

@@ -177,7 +177,7 @@ const RsvpButton = ({
 
 type ClassFullViewProps = {
   skateClass: SkateClass;
-  currentUserRsvp?: RsvpStatus;
+  currentUserRsvp?: RsvpStatus | undefined;
   showDateTile?: boolean;
   activeTab?: "details" | "grid";
   gridPanel?: ReactNode;

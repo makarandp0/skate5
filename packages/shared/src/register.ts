@@ -3,8 +3,8 @@
 // unavoidable here since we iterate over the contract at runtime. All public
 // types exposed to consumers (RouteHandlers, ApiClient) remain fully typed.
 
-import { contract, RouteDefinition } from "./contract.js";
-import { RouteHandlers } from "./handler.js";
+import { contract, type RouteDefinition } from "./contract.js";
+import type { RouteHandlers } from "./handler.js";
 import type { UserRole } from "./types.js";
 
 interface FastifyRequest {

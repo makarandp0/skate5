@@ -32,11 +32,11 @@ const parsePort = (value: string | undefined, fallback: number): number => {
   return Number.isInteger(port) && port > 0 ? port : fallback;
 };
 
-const devPort = parsePort(process.env.SKATE5_WEB_PORT, 5173);
-const apiPort = parsePort(process.env.SKATE5_API_PORT, 3000);
+const devPort = parsePort(process.env["SKATE5_WEB_PORT"], 5173);
+const apiPort = parsePort(process.env["SKATE5_API_PORT"], 3000);
 const devOrigin = getDevNetworkOrigin(devPort);
 const apiTarget =
-  process.env.SKATE5_API_TARGET ?? `http://127.0.0.1:${String(apiPort)}`;
+  process.env["SKATE5_API_TARGET"] ?? `http://127.0.0.1:${String(apiPort)}`;
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

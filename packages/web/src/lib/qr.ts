@@ -32,6 +32,30 @@ const createMatrix = <T>(size: number, value: T): T[][] => {
   );
 };
 
+const valueAt = (values: number[], i: number): number => {
+  const value = values[i];
+  if (value === undefined) {
+    throw new Error(`QR index out of bounds: ${String(i)}`);
+  }
+  return value;
+};
+
+const cell = <T>(grid: T[][], x: number, y: number): T => {
+  const value = grid[y]?.[x];
+  if (value === undefined) {
+    throw new Error(`QR cell out of bounds: ${String(x)},${String(y)}`);
+  }
+  return value;
+};
+
+const setCell = <T>(grid: T[][], x: number, y: number, value: T): void => {
+  const row = grid[y];
+  if (!row || x < 0 || x >= row.length) {
+    throw new Error(`QR cell out of bounds: ${String(x)},${String(y)}`);
+  }
+  row[x] = value;
+};
+
 const appendBits = (
   bits: number[],
   value: number,
@@ -81,8 +105,8 @@ const setFunctionModule = (
   y: number,
   dark: boolean
 ): void => {
-  modules[y][x] = dark;
-  reserved[y][x] = true;
+  setCell(modules, x, y, dark);
+  setCell(reserved, x, y, true);
 };
 
 const drawFinderPattern = (
@@ -144,10 +168,10 @@ const drawFunctionPatterns = (
   drawFinderPattern(modules, reserved, 3, size - 4);
 
   for (let i = 0; i < size; i += 1) {
-    if (!reserved[6][i]) {
+    if (!cell(reserved, i, 6)) {
       setFunctionModule(modules, reserved, i, 6, i % 2 === 0);
     }
-    if (!reserved[i][6]) {
+    if (!cell(reserved, 6, i)) {
       setFunctionModule(modules, reserved, 6, i, i % 2 === 0);
     }
   }
@@ -155,7 +179,7 @@ const drawFunctionPatterns = (
   const centers = alignmentPatternCenters[version];
   for (const row of centers) {
     for (const col of centers) {
-      if (reserved[row][col]) continue;
+      if (cell(reserved, col, row)) continue;
       drawAlignmentPattern(modules, reserved, col, row);
     }
   }
@@ -167,16 +191,16 @@ const reserveFormatAreas = (reserved: boolean[][]): void => {
   const size = reserved.length;
 
   for (let i = 0; i <= 8; i += 1) {
-    reserved[8][i] = true;
-    reserved[i][8] = true;
+    setCell(reserved, i, 8, true);
+    setCell(reserved, 8, i, true);
   }
 
   for (let i = 0; i < 8; i += 1) {
-    reserved[8][size - 1 - i] = true;
+    setCell(reserved, size - 1 - i, 8, true);
   }
 
   for (let i = 0; i < 7; i += 1) {
-    reserved[size - 1 - i][8] = true;
+    setCell(reserved, 8, size - 1 - i, true);
   }
 };
 
@@ -200,9 +224,9 @@ const drawCodewords = (
 
       for (let offset = 0; offset < 2; offset += 1) {
         const x = right - offset;
-        if (reserved[y][x]) continue;
+        if (cell(reserved, x, y)) continue;
 
-        modules[y][x] = bitIndex < bits.length && bits[bitIndex] === 1;
+        setCell(modules, x, y, bitIndex < bits.length && bits[bitIndex] === 1);
         bitIndex += 1;
       }
     }
@@ -217,8 +241,8 @@ const applyMask = (
 ): void => {
   for (let y = 0; y < modules.length; y += 1) {
     for (let x = 0; x < modules.length; x += 1) {
-      if (reserved[y][x] || (x + y) % 2 !== 0) continue;
-      modules[y][x] = !modules[y][x];
+      if (cell(reserved, x, y) || (x + y) % 2 !== 0) continue;
+      setCell(modules, x, y, !cell(modules, x, y));
     }
   }
 };
@@ -246,8 +270,8 @@ const drawFormatBits = (
   const size = modules.length;
   const formatBits = calculateFormatBits(1, 0);
   const set = (x: number, y: number, i: number): void => {
-    modules[y][x] = ((formatBits >>> i) & 1) === 1;
-    reserved[y][x] = true;
+    setCell(modules, x, y, ((formatBits >>> i) & 1) === 1);
+    setCell(reserved, x, y, true);
   };
 
   for (let i = 0; i <= 5; i += 1) set(i, 8, i);
@@ -258,7 +282,7 @@ const drawFormatBits = (
 
   for (let i = 0; i < 8; i += 1) set(size - 1 - i, 8, i);
   for (let i = 8; i < 15; i += 1) set(8, size - 15 + i, i);
-  modules[size - 8][8] = true;
+  setCell(modules, 8, size - 8, true);
 };
 
 const multiplyFiniteField = (a: number, b: number): number => {
@@ -280,9 +304,9 @@ const reedSolomonGenerator = (degree: number): number[] => {
 
   for (let i = 0; i < degree; i += 1) {
     for (let j = 0; j < coefficients.length; j += 1) {
-      coefficients[j] = multiplyFiniteField(coefficients[j], root);
+      coefficients[j] = multiplyFiniteField(valueAt(coefficients, j), root);
       if (j + 1 < coefficients.length) {
-        coefficients[j] ^= coefficients[j + 1];
+        coefficients[j] = valueAt(coefficients, j) ^ valueAt(coefficients, j + 1);
       }
     }
     root = multiplyFiniteField(root, 2);
@@ -304,7 +328,7 @@ const reedSolomonRemainder = (data: number[], degree: number): number[] => {
     result.push(0);
 
     for (let i = 0; i < generator.length; i += 1) {
-      result[i] ^= multiplyFiniteField(generator[i], factor);
+      result[i] = valueAt(result, i) ^ multiplyFiniteField(valueAt(generator, i), factor);
     }
   }
 

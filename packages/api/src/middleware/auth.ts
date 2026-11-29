@@ -1,4 +1,4 @@
-import { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyRequest, FastifyReply } from "fastify";
 import { getAuth } from "firebase-admin/auth";
 import {
   canAssumeRole,
@@ -63,8 +63,8 @@ export const authenticate = async (
 
   if (!row) {
     const displayName =
-      typeof decoded.name === "string"
-        ? decoded.name
+      typeof decoded["name"] === "string"
+        ? decoded["name"]
         : decoded.email ?? "User";
     const photoUrl =
       typeof decoded.picture === "string" ? decoded.picture : null;
